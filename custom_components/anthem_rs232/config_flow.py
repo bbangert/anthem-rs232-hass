@@ -9,7 +9,8 @@ from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_MODEL, CONF_PORT
 from homeassistant.helpers.selector import SerialPortSelector
 
-from .anthem_rs232 import probe
+from anthem_rs232 import probe
+
 from .const import CONF_BAUD_RATE, CONF_GENERATION, DOMAIN, LOGGER
 
 # SerialPortSelector lists the host's serial ports plus remote ports from
