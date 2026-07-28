@@ -23,12 +23,13 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
 from serialkit import SerialKitError
 
-from .anthem_rs232 import (
+from anthem_rs232 import (
     MAX_VOLUME_DB,
     MIN_VOLUME_DB,
     AudioListeningMode,
     gen1,
 )
+
 from .const import (
     DOMAIN,
     LOGGER,
@@ -42,7 +43,8 @@ if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
     from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-    from .anthem_rs232 import AnthemReceiver, Gen1Receiver
+    from anthem_rs232 import AnthemReceiver, Gen1Receiver
+
     from .coordinator import AnthemCoordinator
     from .data import AnthemConfigEntry
 

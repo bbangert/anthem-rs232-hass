@@ -16,7 +16,8 @@ from homeassistant.core import callback
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from serialkit import ConnectionLostError, SerialKitError
 
-from .anthem_rs232 import AnthemReceiver, gen1
+from anthem_rs232 import AnthemReceiver, gen1
+
 from .const import (
     DOMAIN,
     GEN2_POWER_ON_QUERY_DELAY,
@@ -28,7 +29,8 @@ if TYPE_CHECKING:
 
     from homeassistant.core import HomeAssistant
 
-    from .anthem_rs232 import Gen1Receiver, Gen1ReceiverState, ReceiverState
+    from anthem_rs232 import Gen1Receiver, Gen1ReceiverState, ReceiverState
+
     from .data import AnthemConfigEntry
 
 type AnthemState = ReceiverState | Gen1ReceiverState

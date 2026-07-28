@@ -13,7 +13,8 @@ from homeassistant.components.select import SelectEntity, SelectEntityDescriptio
 from homeassistant.const import EntityCategory
 from homeassistant.exceptions import HomeAssistantError
 
-from .anthem_rs232 import DolbyDynamicRange, FrontPanelBrightness
+from anthem_rs232 import DolbyDynamicRange, FrontPanelBrightness
+
 from .entity import AnthemMainDeviceEntity
 
 if TYPE_CHECKING:

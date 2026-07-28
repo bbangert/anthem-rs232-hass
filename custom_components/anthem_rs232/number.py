@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.components.number import NumberEntity, NumberEntityDescription
 from homeassistant.const import SIGNAL_STRENGTH_DECIBELS, EntityCategory, UnitOfTime
 
-from .anthem_rs232 import (
+from anthem_rs232 import (
     LIP_SYNC_STEP_MS,
     MAX_DOLBY_VOLUME_LEVELER,
     MAX_LIP_SYNC_MS,
@@ -21,6 +21,7 @@ from .anthem_rs232 import (
     MIN_LIP_SYNC_MS,
     gen1,
 )
+
 from .entity import AnthemMainDeviceEntity
 
 if TYPE_CHECKING:
