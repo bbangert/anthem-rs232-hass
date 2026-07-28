@@ -123,32 +123,10 @@ class AnthemCoordinator(DataUpdateCoordinator[AnthemState]):
             )
             return
         await self.receiver.query_state()
-        await self._query_extras()
 
     async def _async_update_data(self) -> AnthemState:
         """Return the current state snapshot (first refresh only; push after)."""
         return self.receiver.state
-
-    async def _query_extras(self) -> None:
-        """Best-effort queries for values query_state() doesn't cover.
-
-        The per-input processing settings (lip sync, Dolby Volume) are not
-        part of the library's startup query round; populate them for the
-        currently selected input. Receivers that don't implement them just
-        error, which is fine.
-        """
-        receiver = self.receiver
-        if not isinstance(receiver, AnthemReceiver):
-            return
-        for query in (
-            receiver.query_lip_sync,
-            receiver.query_dolby_volume,
-            receiver.query_dolby_volume_leveler,
-        ):
-            try:
-                await query()
-            except SerialKitError:
-                continue
 
     async def async_shutdown(self) -> None:
         """Unsubscribe and close the serial connection (serialkit stops)."""

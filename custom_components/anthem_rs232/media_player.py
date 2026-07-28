@@ -34,7 +34,6 @@ from .const import (
     DOMAIN,
     LOGGER,
     MANUFACTURER,
-    POWER_ON_BURST_COUNT,
     POWER_ON_CONFIRM_DELAY,
 )
 from .entity import AnthemEntity, main_device_info
@@ -169,39 +168,13 @@ class AnthemZone(AnthemEntity, MediaPlayerEntity):
         return self._min_db + volume * (self._max_db - self._min_db)
 
     async def async_turn_on(self) -> None:
-        """Turn the zone on, bursting if the receiver stays in standby.
+        """Turn the zone on.
 
-        A receiver in standby can swallow power-on frames without any
-        error (the command is fire-and-forget on the wire). Send one
-        power-on and confirm the zone reports on with a power query —
-        one of the few queries Anthem answers even in standby. If it
-        doesn't confirm within the delay, send a burst of power-ons
-        back-to-back and confirm once more.
+        Confirmation is the library's job: a receiver in standby swallows the
+        first frame waking its MCU, so its power_on sends, waits for the zone
+        to report on, and sends again. It raises if the zone never does.
         """
         await self._send(self._player.power_on())
-        await asyncio.sleep(POWER_ON_CONFIRM_DELAY)
-        if await self._power_on_confirmed():
-            return
-        LOGGER.debug(
-            "Zone power-on not confirmed within %.0f s; sending burst of %d",
-            POWER_ON_CONFIRM_DELAY,
-            POWER_ON_BURST_COUNT,
-        )
-        for _ in range(POWER_ON_BURST_COUNT):
-            await self._send(self._player.power_on())
-        await asyncio.sleep(POWER_ON_CONFIRM_DELAY)
-        if await self._power_on_confirmed():
-            return
-        raise HomeAssistantError(
-            "Receiver did not confirm power on after the power-on burst"
-        )
-
-    async def _power_on_confirmed(self) -> bool:
-        """Return True if the zone reports powered on."""
-        try:
-            return bool(await self._player.query_power())
-        except SerialKitError, ConnectionError, OSError:
-            return False
 
     async def async_turn_off(self) -> None:
         """Turn the zone off."""
@@ -322,6 +295,34 @@ class AnthemGen2MainZone(AnthemGen2Zone):
 
 class AnthemGen1Zone(AnthemZone):
     """A zone of a Gen 1 receiver (Statement, AVM 20-50v, MRX 300-700)."""
+
+    async def async_turn_on(self) -> None:
+        """Turn the zone on, confirming it took.
+
+        Unlike Gen 2, the Gen 1 library command is fire-and-forget, so the
+        confirmation lives here: send, give the unit time to answer a power
+        query, and retry once before giving up.
+        """
+        await self._send(self._player.power_on())
+        await asyncio.sleep(POWER_ON_CONFIRM_DELAY)
+        if await self._power_on_confirmed():
+            return
+        LOGGER.debug(
+            "Zone power-on not confirmed in %.0f s; retrying",
+            POWER_ON_CONFIRM_DELAY,
+        )
+        await self._send(self._player.power_on())
+        await asyncio.sleep(POWER_ON_CONFIRM_DELAY)
+        if await self._power_on_confirmed():
+            return
+        raise HomeAssistantError("Receiver did not confirm power on")
+
+    async def _power_on_confirmed(self) -> bool:
+        """Return True if the zone reports powered on."""
+        try:
+            return bool(await self._player.query_power())
+        except SerialKitError, ConnectionError, OSError:
+            return False
 
     def __init__(
         self,
