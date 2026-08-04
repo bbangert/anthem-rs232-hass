@@ -1,6 +1,9 @@
 {
   "domain": "anthem_rs232",
   "name": "Anthem AVR RS-232",
+  "after_dependencies": [
+    "esphome"
+  ],
   "codeowners": [
     "@bbangert"
   ],
