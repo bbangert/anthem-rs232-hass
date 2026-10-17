@@ -55,7 +55,7 @@ Add the integration via **Settings → Devices & Services → Add Integration �
 Anthem AVR RS-232**. The only input is the serial port, picked from a
 dropdown that lists the host's local serial ports (e.g. `/dev/ttyUSB0`)
 together with any ESPHome serial proxy ports (requires Home Assistant
-2026.7 or later).
+2026.9.1 or later).
 
 The selected port is probed automatically (Gen 2 @ 115200, then Gen 1 @ 9600
 and 19200 baud) to detect the model, protocol generation, and baud rate — no
